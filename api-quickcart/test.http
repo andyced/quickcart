@@ -1,0 +1,282 @@
+@baseUrl = http://localhost:3000/api
+@userId = 1
+@negocioId = 1
+@productoId1 = 1
+@productoId2 = 2
+@logoUrl = http://localhost:3000/uploads/prueba.jpg
+
+###
+# HEALTH CHECKS
+GET {{baseUrl}}/productos
+
+###
+GET {{baseUrl}}/usuarios
+
+###
+GET {{baseUrl}}/negocios
+
+
+#################################################################
+# VERIFICACIÓN LOGO NEGOCIO
+#################################################################
+
+### Negocio — 
+POST {{baseUrl}}/upload
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="logo.png"
+Content-Type: image/png
+
+< ./logo.png
+--WebAppBoundary--
+
+### Negocio — actualizar LOGO 
+PUT {{baseUrl}}/negocios/{{negocioId}}
+Content-Type: application/x-www-form-urlencoded
+
+imagen_url={{logoUrl}}
+
+### Negocio — 
+GET {{baseUrl}}/negocios/{{negocioId}}
+
+### Negocios — listar 
+GET {{baseUrl}}/negocios
+
+### (Alternativa) Negocio — actualizar LOGO 
+PUT {{baseUrl}}/negocios/{{negocioId}}
+Content-Type: application/json
+
+{
+  "logo_url": "{{logoUrl}}"
+}
+
+### 
+GET http://localhost:3000/uploads/prueba.jpg
+
+
+#################################################################
+# PRODUCTOS
+#################################################################
+
+### Productos — crear
+POST {{baseUrl}}/productos
+Content-Type: application/json
+
+{
+  "id_negocio": {{negocioId}},
+  "nombre": "Hamburguesa Clásica",
+  "descripcion": "Carne, queso, lechuga y tomate",
+  "precio": 120.00,
+  "disponibilidad": true,
+  "categoria": "Comida rápida",
+  "imagen_url": "https://picsum.photos/seed/burger/600/400"
+}
+
+### Productos — listar
+GET {{baseUrl}}/productos
+
+### Productos — obtener por ID
+GET {{baseUrl}}/productos/{{productoId1}}
+
+### Productos — actualizar
+PUT {{baseUrl}}/productos/{{productoId1}}
+Content-Type: application/json
+
+{
+  "id_negocio": {{negocioId}},
+  "nombre": "Hamburguesa Doble",
+  "descripcion": "Doble carne, queso, lechuga y tomate",
+  "precio": 150.00,
+  "disponibilidad": true,
+  "categoria": "Comida rápida",
+  "imagen_url": "https://picsum.photos/seed/double/600/400"
+}
+
+### Producto A
+POST http://localhost:3000/api/productos
+Content-Type: application/json
+
+{
+  "id_negocio": 1,
+  "nombre": "Camiseta Personalizada",
+  "descripcion": "Algodón premium",
+  "precio": 350.00,
+  "disponibilidad": true,
+  "categoria": "Textiles"
+}
+
+### Producto B
+POST http://localhost:3000/api/productos
+Content-Type: application/json
+
+{
+  "id_negocio": 1,
+  "nombre": "Taza Sublimada",
+  "descripcion": "Full color",
+  "precio": 220.00,
+  "disponibilidad": true,
+  "categoria": "Accesorios"
+}
+
+### Lista para ver los id_producto reales
+GET http://localhost:3000/api/productos
+
+### Productos — eliminar
+DELETE {{baseUrl}}/productos/{{productoId2}}
+
+
+#################################################################
+# USUARIOS
+#################################################################
+
+### Usuarios — crear
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Andrea Cedeño",
+  "email": "andrea@example.com",
+  "telefono": "9999-9999",
+  "direccion": "Col. Centro",
+  "metodo_pago": "efectivo"
+}
+
+### Usuarios — listar 
+GET {{baseUrl}}/usuarios?buscar=andrea&page=1&limit=20
+
+### Usuarios — ver uno
+GET {{baseUrl}}/usuarios/{{userId}}
+
+### Usuarios — actualizar
+PUT {{baseUrl}}/usuarios/{{userId}}
+Content-Type: application/json
+
+{
+  "nombre": "Andrea C.",
+  "email": "andrea@example.com",
+  "telefono": "8888-8888",
+  "direccion": "Col. Centro, Casa 12",
+  "metodo_pago": "tarjeta"
+}
+
+###
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "andrea@demo.com",
+  "password": "123456"
+}
+
+### Usuarios — 
+# DELETE 
+
+#################################################################
+# REPARTIDORES
+#################################################################
+
+### Repartidores — crear
+POST {{baseUrl}}/repartidores
+Content-Type: application/json
+
+{ "nombre": "Carlos", "telefono": "9999-9999", "vehiculo": "Moto" }
+
+### Repartidores — listar
+GET {{baseUrl}}/repartidores
+
+
+#################################################################
+# NEGOCIOS
+#################################################################
+
+### Negocios — crear
+POST {{baseUrl}}/negocios
+Content-Type: application/json
+
+{ "nombre": "Aura Studio", "categoria": "Textiles", "direccion": "Av. Central 123" }
+
+### Negocios — listar
+GET {{baseUrl}}/negocios
+
+### Negocio (si no existe)
+POST http://localhost:3000/api/negocios
+Content-Type: application/json
+
+{ "nombre": "Aura Studio", "categoria": "Textiles", "direccion": "Av. Central 123" }
+
+### Ver negocios
+GET http://localhost:3000/api/negocios
+
+
+#################################################################
+# PEDIDOS 
+#################################################################
+
+### Crear pedido (IDs válidos)
+POST http://localhost:3000/api/pedidos
+Content-Type: application/json
+
+{
+  "id_usuario": 2,
+  "id_negocio": 1,
+  "estado": "pendiente",
+  "metodo_pago": "transferencia",
+  "nota": "Prueba desde app",
+  "items": [
+    { "id_producto": 6, "cantidad": 1 },
+    { "id_producto": 5, "cantidad": 1 }
+  ]
+}
+
+### Crear pedido
+POST http://localhost:3000/api/pedidos
+Content-Type: application/json
+
+{
+  "id_usuario": 1,
+  "id_negocio": 1,
+  "estado": "pendiente",
+  "metodo_pago": "transferencia",
+  "nota": "Entrego factura con RTN",
+  "items": [
+    { "id_producto": 6, "cantidad": 2 },
+    { "id_producto": 5, "cantidad": 1 }
+  ]
+}
+
+### PEDIDOS — listar
+GET http://localhost:3000/api/pedidos
+
+### PEDIDO — ver uno 
+GET http://localhost:3000/api/pedidos/123
+
+### PEDIDO — actualizar estado 
+PATCH http://localhost:3000/api/pedidos/123/estado
+Content-Type: application/json
+
+{ "estado": "preparando" }
+
+### Listar pedidos
+GET http://localhost:3000/api/pedidos
+
+### Ver un pedido 
+GET http://localhost:3000/api/pedidos/123
+
+
+#################################################################
+# PAGOS
+#################################################################
+
+### Pagos — crear (si existe esta ruta/tabla)
+# @pedidoId = 1
+POST {{baseUrl}}/pagos
+Content-Type: application/json
+
+{ "id_pedido": {{pedidoId}}, "metodo": "transferencia", "monto": 360.00, "estado_pago": "aprobado" }
+
+### Pagos — listar
+GET {{baseUrl}}/pagos
+
+### Pagos — ver uno (ajusta ID)
+GET {{baseUrl}}/pagos/1
